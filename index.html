@@ -64,6 +64,14 @@ label{display:block}
 input,textarea{display:block;width:100%;margin-top:.4rem;padding:1rem;border:1px solid #8a8a8a;border-radius:4px;background:#f5f5f5;font:inherit;color:inherit}
 textarea{resize:vertical}
 .full{grid-column:1/-1}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1rem;padding:1.25rem 0}
+.controls button{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-width:52px;height:52px;padding:0 .9rem}
+.controls #play{min-width:130px}
+.controls svg{width:22px;height:22px;fill:currentColor}
+.controls label{display:flex;align-items:center;gap:.8rem;font-weight:500;margin-left:1rem}
+.controls[hidden],.controls [hidden]{display:none}
+.controls input{width:170px;height:44px;margin:0;padding:0;accent-color:#22709f;cursor:pointer}
+.controls input:disabled{cursor:wait}
 button{justify-self:center;border:0;border-radius:100px;padding:1rem 3.2rem;background:#22709f;color:#fff;font:500 1rem Rubik,sans-serif;letter-spacing:.03em;cursor:pointer}
 button:hover{background:#185777}
 button:disabled{opacity:.6;cursor:wait}
@@ -125,7 +133,13 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin:0 .9rem;f
   <div class="players"><div class="wrap">
     <!-- To change the playlist, edit the address after /sets/ in both the player and the link. -->
     <div>
-      <iframe title="SoundCloud playlist: James' Cover Versions" loading="lazy" allow="autoplay; encrypted-media" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/sound-board/sets/james-cover-versions&amp;color=%23ff5500&amp;auto_play=false&amp;show_user=true&amp;show_teaser=false&amp;visual=true"></iframe>
+      <iframe id="player" title="SoundCloud playlist: James' Cover Versions" allow="autoplay; encrypted-media" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/sound-board/sets/james-cover-versions&amp;color=%23ff5500&amp;auto_play=false&amp;show_user=true&amp;show_teaser=false&amp;visual=true"></iframe>
+    <div class="controls" id="controls" role="group" aria-label="Player controls">
+      <button type="button" id="prev" aria-label="Previous track" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button>
+      <button type="button" id="play" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span>Start</span></button>
+      <button type="button" id="next" aria-label="Next track" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM5 5l9.500 7L5 19z"/></svg></button>
+      <label id="volumeBox">Volume<input type="range" id="volume" min="0" max="100" value="80" disabled></label>
+    </div>
       <a href="https://soundcloud.com/sound-board/sets/james-cover-versions" target="_blank" rel="noopener">James’ Cover Versions on SoundCloud</a>
     </div>
   </div></div>
@@ -152,6 +166,45 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin:0 .9rem;f
 </div></footer>
 
 <script>
+// Player controls, using SoundCloud's own widget script.
+(function () {
+  const $ = id => document.getElementById(id);
+  const play = $("play"), volume = $("volume");
+  // iPhones and iPads only allow volume changes from the device buttons, so hide the slider there.
+  const probe = new Audio(); probe.volume = 0.5;
+  if (probe.volume !== 0.5) $("volumeBox").hidden = true;
+  const script = document.createElement("script");
+  script.src = "https://w.soundcloud.com/player/api.js";
+  script.onload = () => {
+    const widget = SC.Widget($("player")), E = SC.Widget.Events;
+    const show = playing => {
+      play.querySelector("span").textContent = playing ? "Pause" : "Start";
+      play.querySelector("path").setAttribute("d", playing ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4v16l13-8z");
+    };
+    const setVolume = () => widget.setVolume(Number(volume.value));
+    let isReady = false;
+    const ready = () => {
+      if (isReady) return;
+      isReady = true;
+      clearInterval(check);
+      [$("prev"), play, $("next"), volume].forEach(x => x.disabled = false);
+      setVolume();
+    };
+    // READY is missed if the player loads before this script, so also ask the player until it answers.
+    const check = setInterval(() => widget.getVolume(ready), 500);
+    widget.bind(E.READY, ready);
+    widget.bind(E.PLAY, () => { show(true); setVolume(); });
+    widget.bind(E.PAUSE, () => show(false));
+    widget.bind(E.FINISH, () => show(false));
+    play.onclick = () => widget.toggle();
+    $("prev").onclick = () => widget.prev();
+    $("next").onclick = () => widget.next();
+    volume.oninput = setVolume;
+  };
+  script.onerror = () => { $("controls").hidden = true; };
+  document.head.append(script);
+})();
+
 // Same Formoid service and account key as the previous site.
 const KEY = "AilLi27kCvYI5f6fOutgp8kyVRwSyMZM7JCP9vHzf2SFR+d41q6sBgeDwbfK6bz3ieJSun8S8dgrv/z1ohFoJFBbFyVUPdoV33qxyvTMd/OBu2e866c+0N1Ef97FuV3e";
 const form = document.getElementById("form"), statusBox = document.getElementById("status");
