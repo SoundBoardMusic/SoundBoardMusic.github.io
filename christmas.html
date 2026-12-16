@@ -10,14 +10,15 @@
 body{margin:0;min-height:100vh;background:#12305a;color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden}
 #scene,#snow{position:fixed;inset:0;width:100%;height:100%}
 #snow{pointer-events:none}
-main{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:14px}
+main{text-align:center;position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:14px}
 h1{margin:0;font:700 clamp(40px,7vw,64px)/1.05 "Mountains of Christmas",Georgia,serif;text-align:center;text-shadow:0 2px 14px #0b1f3d}
+@media(min-width:700px){main{align-items:flex-start;padding-left:clamp(24px,4vw,80px)}main,h1{text-align:left}}
 #tag{margin:-8px 0 4px;font-size:clamp(18px,2.6vw,24px);text-align:center;text-shadow:0 1px 8px #0b1f3d}
 #player{width:100%;max-width:780px;background:#fff;color:#22303f;border:8px solid #2d5c8f;border-radius:14px;overflow:hidden;box-shadow:0 14px 50px #0009}
-#hint{margin:0;padding:8px 24px;background:#b3202a;border-radius:10px;font-weight:700;font-size:clamp(17px,2.4vw,22px);text-align:center;box-shadow:0 6px 20px #0006}
-#hint{display:flex;align-items:center;gap:18px;max-width:100%}
+#hint{margin:0;padding:8px 24px;background:#2d5c8f;border-radius:10px;font-weight:700;font-size:clamp(17px,2.4vw,22px);text-align:center;box-shadow:0 6px 20px #0006}
+#hint{display:flex;align-items:center;gap:18px;width:100%;max-width:780px}#hint>div{flex:1;min-width:0}@media(min-width:700px){#hint{text-align:left}}
 #play{flex:none;width:68px;height:68px;padding:0;border-radius:50%;background:#ffd773;box-shadow:0 3px 10px #0005}
-#play:hover{background:#ffe49c}#play:focus-visible{outline-color:#fff}#play[hidden]{display:none}#play svg{display:block;width:38px;margin:auto;fill:#8d1620}
+#play:hover{background:#ffe49c}#play:focus-visible{outline-color:#fff}#play[hidden]{display:none}#play svg{display:block;width:38px;margin:auto;fill:#12305a}
 @media(max-width:480px){#hint{padding:8px 14px;gap:12px;font-size:16px}#play{width:54px;height:54px}#play svg{width:30px}}
 #volume{display:flex;align-items:center;gap:12px;font-size:16px}#volume[hidden]{display:none}
 #volume label{font-size:inherit}#volume output{width:3em;text-align:right}
