@@ -94,7 +94,7 @@ function clean(s){
 function play(url){
   const f=document.createElement("iframe");
   f.title="SoundCloud playlist";f.allow="autoplay";
-  f.src="https://w.soundcloud.com/player/?url="+encodeURIComponent(url)+"&color=%232d5c8f&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&visual=false";
+  f.src="https://w.soundcloud.com/player/?url="+encodeURIComponent(url)+"&color=%232d5c8f&auto_play=true&hide_related=true&show_comments=false&show_reposts=false&visual=false";
   $("player").replaceChildren(f);
   // Volume slider, using SoundCloud's own player controls
   const api=document.createElement("script");api.src="https://w.soundcloud.com/player/api.js";
@@ -102,44 +102,24 @@ function play(url){
     const w=SC.Widget(f),set=()=>{w.setVolume(+$("vol").value);$("pct").textContent=$("vol").value+"%"};
     $("vol").oninput=set;
     const E=SC.Widget.Events;
-    // Shuffle: every track plays once in random order, then the pack is reshuffled
-    let count=0,pack=[],past=[],ahead=[],current=-1,wanted=null,tries=0,started=false;
-    const go=i=>{current=wanted=i;tries=0;pack=pack.filter(x=>x!==i);w.skip(i);w.play()};
-    const next=()=>{
-      if(count<2){w.seekTo(0);w.play();return}
-      if(current>=0)past.push(current);
-      if(ahead.length)return go(ahead.pop());
-      if(!pack.length)pack=[...Array(count).keys()].filter(i=>i!==current);
-      go(pack[Math.floor(Math.random()*pack.length)]);
-    };
-    // Previous retraces the tracks already heard; on the first one it restarts the track
-    const prev=()=>{
-      if(!past.length){w.seekTo(0);w.play();return}
-      ahead.push(current);go(past.pop());
-    };
-    $("next").onclick=next;$("prev").onclick=prev;
-    let playing=false;
+    // SoundCloud's player runs the playlist itself, in order. The page only passes on button presses
+    let count=0,started=false,playing=false;
     const show=on=>{playing=on;$("play").setAttribute("aria-label",on?"Pause":"Play");$("icon").setAttribute("d",on?"M6 4h4v16H6zM14 4h4v16h-4z":"M7 4v16l13-8z")};
-    $("play").onclick=e=>{e.stopPropagation();playing?w.pause():w.play()};
+    $("play").onclick=()=>playing?w.pause():w.play();
+    $("next").onclick=()=>w.next();
+    $("prev").onclick=()=>w.prev();
+    // If the browser blocks autoplay, the first click or key press starts the music
     const wake=e=>{if(!started&&e.target.closest?.("#hint button,a")==null)w.play()};
-    const stopWaiting=()=>{started=true;show(true);removeEventListener("click",wake);removeEventListener("keydown",wake)};
     w.bind(E.READY,()=>{
       $("volume").hidden=$("play").hidden=$("skip").hidden=false;set();
       addEventListener("click",wake);addEventListener("keydown",wake);
-      w.getSounds(list=>{count=list.length;next()});
+      w.getSounds(list=>count=list.length);
     });
-    w.bind(E.PLAY,()=>{
-      set();if(started)show(true);
-      w.getCurrentSoundIndex(i=>{
-        // SoundCloud moves to the following track by itself, so steer it back to the shuffled one
-        if(wanted!==null&&i!==wanted&&tries++<3){w.skip(wanted);w.play();return}
-        wanted=null;
-        if(i!==current){if(current>=0)past.push(current);ahead=[];current=i;pack=pack.filter(x=>x!==i)} // a track picked by hand
-      });
-    });
-    w.bind(E.PLAY_PROGRESS,()=>{if(!started)stopWaiting()});
+    w.bind(E.PLAY,()=>{set();if(started)show(true)});
     w.bind(E.PAUSE,()=>show(false));
-    w.bind(E.FINISH,next);
+    w.bind(E.PLAY_PROGRESS,()=>{if(started)return;started=true;show(true);removeEventListener("click",wake);removeEventListener("keydown",wake)});
+    // After the last track, go back to the first
+    w.bind(E.FINISH,()=>w.getCurrentSoundIndex(i=>{if(count&&i===count-1)setTimeout(()=>{if(!playing){w.skip(0);w.play()}},1500)}));
   };
   document.head.append(api);
 }
