@@ -15,6 +15,10 @@ h1{margin:0;font:700 clamp(40px,7vw,64px)/1.05 "Mountains of Christmas",Georgia,
 #tag{margin:-8px 0 4px;font-size:clamp(18px,2.6vw,24px);text-align:center;text-shadow:0 1px 8px #0b1f3d}
 #player{width:100%;max-width:780px;background:#fff;color:#22303f;border:8px solid #2d5c8f;border-radius:14px;overflow:hidden;box-shadow:0 14px 50px #0009}
 #hint{margin:0;padding:8px 24px;background:#b3202a;border-radius:10px;font-weight:700;font-size:clamp(17px,2.4vw,22px);text-align:center;box-shadow:0 6px 20px #0006}
+#hint{display:flex;align-items:center;gap:18px;max-width:100%}
+#play{flex:none;width:68px;height:68px;padding:0;border-radius:50%;background:#ffd773;box-shadow:0 3px 10px #0005}
+#play:hover{background:#ffe49c}#play:focus-visible{outline-color:#fff}#play[hidden]{display:none}#play svg{display:block;width:38px;margin:auto;fill:#8d1620}
+@media(max-width:480px){#hint{padding:8px 14px;gap:12px;font-size:16px}#play{width:54px;height:54px}#play svg{width:30px}}
 #volume{display:flex;align-items:center;gap:12px;font-size:16px}#volume[hidden]{display:none}
 #volume label{font-size:inherit}#volume output{width:3em;text-align:right}
 #vol{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;accent-color:#ffd773;cursor:pointer}
@@ -53,10 +57,10 @@ button{border:0;background:#b3202a;color:#fff;font-weight:700;cursor:pointer}
 <use href="#house" transform="translate(340 762) scale(1.25)"/><use href="#house" transform="translate(1235 765) scale(1.35)"/><use href="#house" transform="translate(800 800) scale(.85)"/>
 <path d="M0 800q360-70 800-5 420-60 800 5v100H0z" fill="#f5f9fd"/>
 <g id="near"></g>
-<g transform="translate(1065 862)"><ellipse rx="52" ry="8" fill="#c5d7e8"/><circle cy="-32" r="36" fill="#fff"/><circle cy="-86" r="25" fill="#fff"/><path d="M-24-68q24 12 48 0v11q-24 12-48 0zM10-62l16 34-12 3-14-34z" fill="#b3202a"/><path d="M-26-106h52v7h-52zM-17-138h34v34h-34z" fill="#22303f"/><circle cx="-8" cy="-90" r="3"/><circle cx="8" cy="-90" r="3"/><path d="M0-84l22 5-22 3z" fill="#e8782a"/></g>
+<g transform="translate(1130 866)"><ellipse rx="52" ry="8" fill="#c5d7e8"/><circle cy="-32" r="36" fill="#fff"/><circle cy="-86" r="25" fill="#fff"/><path d="M-24-68q24 12 48 0v11q-24 12-48 0zM10-62l16 34-12 3-14-34z" fill="#b3202a"/><path d="M-26-106h52v7h-52zM-17-138h34v34h-34z" fill="#22303f"/><circle cx="-8" cy="-90" r="3"/><circle cx="8" cy="-90" r="3"/><path d="M0-84l22 5-22 3z" fill="#e8782a"/></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
-<main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint">HIT play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div></main>
+<main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint"><button id="play" type="button" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4v16l13-8z"/></svg></button><div>HIT play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div></div></main>
 <script>
 {
 /* PASTE YOUR SOUNDCLOUD PLAYLIST LINK BETWEEN THE QUOTES */
@@ -94,15 +98,18 @@ function play(url){
       w.skip(wanted);w.play();
     };
     // If the browser blocks autoplay, the first click or key press starts the music
-    const wake=()=>{if(!started)w.play()};
-    const stopWaiting=()=>{started=true;removeEventListener("click",wake);removeEventListener("keydown",wake)};
+    let playing=false;
+    const show=on=>{playing=on;$("play").setAttribute("aria-label",on?"Pause":"Play");$("icon").setAttribute("d",on?"M6 4h4v16H6zM14 4h4v16h-4z":"M7 4v16l13-8z")};
+    $("play").onclick=e=>{e.stopPropagation();playing?w.pause():w.play()};
+    const wake=e=>{if(!started&&e.target.closest?.("#play")==null)w.play()};
+    const stopWaiting=()=>{started=true;show(true);removeEventListener("click",wake);removeEventListener("keydown",wake)};
     w.bind(E.READY,()=>{
-      $("volume").hidden=false;set();
+      $("volume").hidden=$("play").hidden=false;set();
       addEventListener("click",wake);addEventListener("keydown",wake);
       w.getSounds(list=>{count=list.length;next()});
     });
     w.bind(E.PLAY,()=>{
-      set();
+      set();if(started)show(true);
       w.getCurrentSoundIndex(i=>{
         // SoundCloud moves to the following track by itself, so steer it back to the shuffled one
         if(wanted!==null&&i!==wanted&&tries++<3){w.skip(wanted);w.play();return}
@@ -110,6 +117,7 @@ function play(url){
       });
     });
     w.bind(E.PLAY_PROGRESS,()=>{if(!started)stopWaiting()});
+    w.bind(E.PAUSE,()=>show(false));
     w.bind(E.FINISH,next);
   };
   document.head.append(api);
