@@ -16,14 +16,18 @@ h1{margin:0;font:700 clamp(40px,7vw,64px)/1.05 "Mountains of Christmas",Georgia,
 #tag{margin:-8px 0 4px;font-size:clamp(18px,2.6vw,24px);text-align:center;text-shadow:0 1px 8px #0b1f3d}
 #player{width:100%;max-width:780px;background:#fff;color:#22303f;border:8px solid #2d5c8f;border-radius:14px;overflow:hidden;box-shadow:0 14px 50px #0009}
 #hint{margin:0;padding:8px 24px;background:#2d5c8f;border-radius:10px;font-weight:700;font-size:clamp(17px,2.4vw,22px);text-align:center;box-shadow:0 6px 20px #0006}
-#hint{display:flex;align-items:center;gap:18px;width:100%;max-width:780px}#hint>div{flex:1;min-width:0}@media(min-width:700px){#hint{text-align:left}}
+#hint{display:flex;align-items:center;gap:18px;width:100%;max-width:780px}#hint>div{flex:1;min-width:0}#hint>#skip{flex:none;display:flex;gap:10px}#hint>#skip[hidden]{display:none}@media(min-width:700px){#hint{text-align:left}}
 #play{flex:none;width:68px;height:68px;padding:0;border-radius:50%;background:#ffd773;box-shadow:0 3px 10px #0005}
 #play:hover{background:#ffe49c}#play:focus-visible{outline-color:#fff}#play[hidden]{display:none}#play svg{display:block;width:38px;margin:auto;fill:#12305a}
-@media(max-width:480px){#hint{padding:8px 14px;gap:12px;font-size:16px}#play{width:54px;height:54px}#play svg{width:30px}}
+#skip button{width:50px;height:50px;padding:0;border-radius:50%;background:#ffd773;box-shadow:0 3px 10px #0005}
+#skip button:hover{background:#ffe49c}#skip button:focus-visible{outline-color:#fff}#skip svg{display:block;width:26px;margin:auto;fill:#12305a}
+@media(max-width:480px){#hint>#skip{gap:6px}#skip button{width:44px;height:44px;min-height:44px}#volume{gap:8px}#volume output{display:none}#hint{padding:8px 14px;gap:12px;font-size:16px}#play{width:54px;height:54px}#play svg{width:30px}}
+#spotify{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 20px 8px 16px;border-radius:24px;background:#12305a;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 4px 14px #0005}
+#spotify:hover{background:#0c2347;text-decoration:underline}#spotify svg{width:24px;fill:#ffd773}
 #volume{display:flex;align-items:center;gap:12px;font-size:16px}#volume[hidden]{display:none}
 #volume label{font-size:inherit}#volume output{width:3em;text-align:right}
 #vol{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;accent-color:#ffd773;cursor:pointer}
-iframe{display:block;width:100%;height:min(450px,62vh);min-height:300px;border:0}
+iframe{display:block;width:100%;height:clamp(240px,calc(100vh - 360px),450px);border:0}
 form{padding:28px 24px;display:grid;gap:12px}
 label{font-weight:700;font-size:19px}
 input,button{font:inherit;min-height:46px;border-radius:8px;padding:8px 12px;width:100%}
@@ -61,7 +65,7 @@ button{border:0;background:#b3202a;color:#fff;font-weight:700;cursor:pointer}
 <g transform="translate(1130 866)"><ellipse rx="52" ry="8" fill="#c5d7e8"/><circle cy="-32" r="36" fill="#fff"/><circle cy="-86" r="25" fill="#fff"/><path d="M-24-68q24 12 48 0v11q-24 12-48 0zM10-62l16 34-12 3-14-34z" fill="#b3202a"/><path d="M-26-106h52v7h-52zM-17-138h34v34h-34z" fill="#22303f"/><circle cx="-8" cy="-90" r="3"/><circle cx="8" cy="-90" r="3"/><path d="M0-84l22 5-22 3z" fill="#e8782a"/></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
-<main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint"><button id="play" type="button" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4v16l13-8z"/></svg></button><div>HIT play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div></div></main>
+<main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint"><button id="play" type="button" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4v16l13-8z"/></svg></button><div>HIT play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div><div id="skip" hidden><button id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div><a id="spotify" href="https://open.spotify.com/artist/0qznrfis8EmWSGxYtTbSdw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l11-2v14.5a3.5 3 0 1 1-2-2.7V7.2l-7 1.3v10a3.5 3 0 1 1-2-2.7z"/></svg>Listen to James Clark on Spotify</a></main>
 <script>
 {
 /* PASTE YOUR SOUNDCLOUD PLAYLIST LINK BETWEEN THE QUOTES */
@@ -91,21 +95,28 @@ function play(url){
     $("vol").oninput=set;
     const E=SC.Widget.Events;
     // Shuffle: every track plays once in random order, then the pack is reshuffled
-    let count=0,pack=[],current=-1,wanted=null,tries=0,started=false;
+    let count=0,pack=[],past=[],ahead=[],current=-1,wanted=null,tries=0,started=false;
+    const go=i=>{current=wanted=i;tries=0;pack=pack.filter(x=>x!==i);w.skip(i);w.play()};
     const next=()=>{
-      if(count<2){w.play();return}
+      if(count<2){w.seekTo(0);w.play();return}
+      if(current>=0)past.push(current);
+      if(ahead.length)return go(ahead.pop());
       if(!pack.length)pack=[...Array(count).keys()].filter(i=>i!==current);
-      wanted=pack.splice(Math.floor(Math.random()*pack.length),1)[0];tries=0;
-      w.skip(wanted);w.play();
+      go(pack[Math.floor(Math.random()*pack.length)]);
     };
-    // If the browser blocks autoplay, the first click or key press starts the music
+    // Previous retraces the tracks already heard; on the first one it restarts the track
+    const prev=()=>{
+      if(!past.length){w.seekTo(0);w.play();return}
+      ahead.push(current);go(past.pop());
+    };
+    $("next").onclick=next;$("prev").onclick=prev;
     let playing=false;
     const show=on=>{playing=on;$("play").setAttribute("aria-label",on?"Pause":"Play");$("icon").setAttribute("d",on?"M6 4h4v16H6zM14 4h4v16h-4z":"M7 4v16l13-8z")};
     $("play").onclick=e=>{e.stopPropagation();playing?w.pause():w.play()};
-    const wake=e=>{if(!started&&e.target.closest?.("#play")==null)w.play()};
+    const wake=e=>{if(!started&&e.target.closest?.("#hint button,a")==null)w.play()};
     const stopWaiting=()=>{started=true;show(true);removeEventListener("click",wake);removeEventListener("keydown",wake)};
     w.bind(E.READY,()=>{
-      $("volume").hidden=$("play").hidden=false;set();
+      $("volume").hidden=$("play").hidden=$("skip").hidden=false;set();
       addEventListener("click",wake);addEventListener("keydown",wake);
       w.getSounds(list=>{count=list.length;next()});
     });
@@ -114,7 +125,8 @@ function play(url){
       w.getCurrentSoundIndex(i=>{
         // SoundCloud moves to the following track by itself, so steer it back to the shuffled one
         if(wanted!==null&&i!==wanted&&tries++<3){w.skip(wanted);w.play();return}
-        wanted=null;current=i;pack=pack.filter(x=>x!==i);
+        wanted=null;
+        if(i!==current){if(current>=0)past.push(current);ahead=[];current=i;pack=pack.filter(x=>x!==i)} // a track picked by hand
       });
     });
     w.bind(E.PLAY_PROGRESS,()=>{if(!started)stopWaiting()});
