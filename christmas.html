@@ -176,7 +176,7 @@ const santa=t=>{
 
 // A robin lands on the snowman's hat, hops about and flies off, then returns every 20 to 40 seconds
 let born=null,visit=11000;
-const IN=2600,STAY=5500,OUT=2300,HAT=[1178,728];
+const IN=2600,STAY=5500,OUT=3000,HAT=[1178,728];
 const curve=(a,b,c,p)=>[0,1].map(i=>(1-p)**2*a[i]+2*p*(1-p)*b[i]+p*p*c[i]);
 const robin=t=>{
   const el=$("robin");
@@ -186,9 +186,13 @@ const robin=t=>{
   else if(s<IN+STAY){
     const q=s-IN,hop=a=>q>a&&q<a+260?Math.sin((q-a)/260*Math.PI)*8:0;
     fly=false;at=[HAT[0],HAT[1]-hop(700)-hop(1050)-hop(3600)];
-    face=q<1700||(q>2900&&q<4300)?-1:1;
+    face=(q>1700&&q<2900)||(q>3700&&q<4700)?1:-1;
   }
-  else if(s<IN+STAY+OUT){const p=((s-IN-STAY)/OUT)**1.5;at=curve(HAT,[1290,620],[right+60,300],p);tilt=-22}
+  else if(s<IN+STAY+OUT){ // away to the left, over the middle cottage and off the top of the sky between the player and the moon
+    const p=((s-IN-STAY)/OUT)**1.5,k=Math.max(innerWidth/1600,innerHeight/900),
+      end=[left+$("player").getBoundingClientRect().right/k+40,840-innerHeight/k],mid=[end[0]+60,600];
+    at=curve(HAT,mid,end,p);const ahead=curve(HAT,mid,end,p+.01);
+    face=-1;tilt=-Math.min(50,Math.atan2(at[1]-ahead[1],at[0]-ahead[0])*57.3)}
   else{born=null;visit=t+20000+Math.random()*20000;el.setAttribute("visibility","hidden");return}
   el.setAttribute("transform",`translate(${at[0]} ${at[1]}) scale(${face*1.25} 1.25) rotate(${tilt})`);
   $("legs").style.display=$("folded").style.display=fly?"none":"";$("wing").style.display=fly?"":"none";
