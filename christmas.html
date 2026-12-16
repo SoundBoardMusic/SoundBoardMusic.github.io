@@ -10,6 +10,8 @@
 body{margin:0;min-height:100vh;background:#12305a;color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden}
 #scene,#snow{position:fixed;inset:0;width:100%;height:100%}
 #snow{pointer-events:none}
+#elf{transform:translateX(-72px);visibility:hidden;transition:transform .7s ease-in-out,visibility 0s .7s}#elf.out{transform:none;visibility:visible;transition:transform .7s ease-in-out}
+#arm{transform-origin:124px -24px}#elf.out #arm{animation:wave .45s .7s 6 alternate ease-in-out both}@keyframes wave{from{transform:rotate(28deg)}to{transform:rotate(-18deg)}}
 #eyes{transform-box:fill-box;transform-origin:center;transition:transform .09s}#eyes.shut{transform:scaleY(.18)}
 main{text-align:center;position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:14px}
 h1{margin:0;font:700 clamp(40px,7vw,64px)/1.05 "Mountains of Christmas",Georgia,serif;text-align:center;text-shadow:0 2px 14px #0b1f3d}
@@ -60,13 +62,16 @@ button{border:0;background:#b3202a;color:#fff;font-weight:700;cursor:pointer}
 <g id="far"></g>
 <path d="M0 710q300-100 640-20 420-90 960 10v200H0z" fill="#cfe0f0"/>
 <g id="mid"></g>
-<use href="#house" transform="translate(340 762) scale(1.25)"/><use href="#house" transform="translate(1235 765) scale(1.35)"/><use href="#house" transform="translate(800 800) scale(.85)"/>
+<use href="#house" transform="translate(340 762) scale(1.25)"/><use href="#house" transform="translate(1235 765) scale(1.35)"/><g id="cottage" transform="translate(800 800) scale(.85)"><g id="elf"><path d="M98 4q-2-34 14-36 18 2 18 36z" fill="#2c9a4b"/><path d="M98-10h33v6h-33z" fill="#22303f"/><path d="M102-31l5 8 6-6 6 6 5-8z" fill="#d6293a"/>
+<g id="arm"><path d="M124-24l17-17" stroke="#2c9a4b" stroke-width="8" stroke-linecap="round"/><path d="M138-38l3-3" stroke="#d6293a" stroke-width="9"/><circle cx="145" cy="-46" r="5.5" fill="#f3c6a5"/></g>
+<path d="M100-48l-11-7 5 13zM126-48l11-7-5 13z" fill="#f3c6a5"/><circle cx="113" cy="-45" r="14" fill="#f3c6a5"/><circle cx="108" cy="-45" r="2" fill="#2b1a12"/><circle cx="118" cy="-45" r="2" fill="#2b1a12"/><circle cx="113" cy="-41" r="2" fill="#e58f7b"/><path d="M107-37q6 5 12 0" stroke="#8a3b2c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M98-52q4-26 22-33 10-3 15 8-8-3-9 3 2 12 3 22z" fill="#1f8a3f"/><path d="M98-53h31" stroke="#d6293a" stroke-width="6" stroke-linecap="round"/><circle cx="136" cy="-76" r="4" fill="#ffd773"/></g><use href="#house"/></g>
 <path d="M0 800q360-70 800-5 420-60 800 5v100H0z" fill="#f5f9fd"/>
 <g id="near"></g>
-<g transform="translate(1130 866)"><ellipse rx="52" ry="8" fill="#c5d7e8"/><circle cy="-32" r="36" fill="#fff"/><circle cy="-86" r="25" fill="#fff"/><path d="M-24-68q24 12 48 0v11q-24 12-48 0zM10-62l16 34-12 3-14-34z" fill="#b3202a"/><path d="M-26-106h52v7h-52zM-17-138h34v34h-34z" fill="#22303f"/><g id="eyes"><circle cx="-8" cy="-90" r="3.6"/><circle cx="8" cy="-90" r="3.6"/></g><path d="M0-84l22 5-22 3z" fill="#e8782a"/></g>
+<g transform="translate(1178 866)"><ellipse rx="52" ry="8" fill="#c5d7e8"/><circle cy="-32" r="36" fill="#fff"/><circle cy="-86" r="25" fill="#fff"/><path d="M-24-68q24 12 48 0v11q-24 12-48 0zM10-62l16 34-12 3-14-34z" fill="#b3202a"/><path d="M-26-106h52v7h-52zM-17-138h34v34h-34z" fill="#22303f"/><g id="eyes"><circle cx="-8" cy="-90" r="3.6"/><circle cx="8" cy="-90" r="3.6"/></g><path d="M0-84l22 5-22 3z" fill="#e8782a"/></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
-<main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint"><button id="play" type="button" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4v16l13-8z"/></svg></button><div>HIT play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div><div id="skip" hidden><button id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div><a id="spotify" href="https://open.spotify.com/artist/0qznrfis8EmWSGxYtTbSdw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l11-2v14.5a3.5 3 0 1 1-2-2.7V7.2l-7 1.3v10a3.5 3 0 1 1-2-2.7z"/></svg>Listen to James Clark on Spotify</a></main>
+<main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint"><button id="play" type="button" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4v16l13-8z"/></svg></button><div>Hit play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div><div id="skip" hidden><button id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div><a id="spotify" href="https://open.spotify.com/artist/0qznrfis8EmWSGxYtTbSdw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l11-2v14.5a3.5 3 0 1 1-2-2.7V7.2l-7 1.3v10a3.5 3 0 1 1-2-2.7z"/></svg>Listen to James Clark on Spotify</a></main>
 <script>
 {
 /* PASTE YOUR SOUNDCLOUD PLAYLIST LINK BETWEEN THE QUOTES */
@@ -154,7 +159,10 @@ trees("near",[[40,900,1.9],[190,895,1.25],[630,880,.75],[1410,895,1.3],[1560,905
 // Santa flies over a few seconds after opening, then again every 25 to 45 seconds
 let left=0,right=1600,x=null,due=4000,last=0;
 const frameSky=()=>{const k=Math.max(innerWidth/1600,innerHeight/900),half=innerWidth/k/2;left=800-half;right=800+half;
-  $("sky2").setAttribute("transform",`translate(0 ${900-innerHeight/k})`)}; // keeps the moon and Santa in view on wide screens
+  $("sky2").setAttribute("transform",`translate(0 ${900-innerHeight/k})`); // keeps the moon and Santa in view on wide screens
+  // Slides the middle cottage clear of the player, so the elf can be seen
+  const c=innerWidth<700?800:Math.max(800,Math.min(1000,left+$("player").getBoundingClientRect().right/k+90)),u=(c-800)/800;
+  $("cottage").setAttribute("transform",`translate(${c} ${800-120*u*(1-u)}) scale(.85)`)};
 addEventListener("resize",frameSky);frameSky();
 const santa=t=>{
   const dt=Math.min(t-last,60);last=t;
@@ -176,6 +184,9 @@ if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
   const blink=again=>{$("eyes").classList.add("shut");setTimeout(()=>{$("eyes").classList.remove("shut");
     again?setTimeout(blink,200):setTimeout(()=>blink(Math.random()<.3),3000+Math.random()*4000)},200)};
   setTimeout(blink,2000);
+  // The elf peeps out and waves for about 4 seconds, then returns every 12 to 25 seconds
+  const peep=()=>{$("elf").classList.add("out");setTimeout(()=>{$("elf").classList.remove("out");setTimeout(peep,12000+Math.random()*13000)},4200)};
+  setTimeout(peep,7000);
 }
 }
 </script>
