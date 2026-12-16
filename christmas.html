@@ -69,6 +69,7 @@ button{border:0;background:#b3202a;color:#fff;font-weight:700;cursor:pointer}
 <path d="M0 800q360-70 800-5 420-60 800 5v100H0z" fill="#f5f9fd"/>
 <g id="near"></g>
 <g transform="translate(1178 866)"><ellipse rx="52" ry="8" fill="#c5d7e8"/><circle cy="-32" r="36" fill="#fff"/><circle cy="-86" r="25" fill="#fff"/><path d="M-24-68q24 12 48 0v11q-24 12-48 0zM10-62l16 34-12 3-14-34z" fill="#b3202a"/><path d="M-26-106h52v7h-52zM-17-138h34v34h-34z" fill="#22303f"/><g id="eyes"><circle cx="-8" cy="-90" r="3.6"/><circle cx="8" cy="-90" r="3.6"/></g><path d="M0-84l22 5-22 3z" fill="#e8782a"/></g>
+<g id="robin" visibility="hidden"><path id="legs" d="M-2-5v5M3-5v5M-4 0h5M1 0h5" stroke="#5b3a24" stroke-width="1.5" fill="none"/><path d="M-10-13l-15 2 1 5 15-1z" fill="#5f4028"/><ellipse cy="-13" rx="13" ry="9.5" fill="#f4ece0"/><path d="M-13-13q1-10 12-11 7-8 14-4 5 4 2 10-10-2-14 4-6 6-13 3z" fill="#7d5738"/><path d="M15-21q-1-5-6-5-5 2-4 7-4 6 0 11 7 0 9-6 2-3 1-7z" fill="#e2541f"/><path d="M15-22l6 2-6 2z" fill="#3a2a1c"/><circle cx="10.5" cy="-22" r="1.7" fill="#1b120c"/><path id="folded" d="M3-18q-8-3-13 3-5 4-9 5 12 5 18 0 5-4 4-8z" fill="#5f4028"/><path id="wing" d="M5-17q0-18-17-25 1 8-2 11 2 5 1 8 3 4 4 9z" fill="#5f4028"/></g>
 </svg>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main><h1>Merry Christmas</h1><p id="tag">Christmas music by James Clark</p><div id="player"></div><div id="hint"><button id="play" type="button" aria-label="Play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path id="icon" d="M7 4v16l13-8z"/></svg></button><div>Hit play to start the celebrations!<div id="volume" hidden><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="80"><output id="pct" for="vol">80%</output></div></div><div id="skip" hidden><button id="prev" type="button" aria-label="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button><button id="next" type="button" aria-label="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div><a id="spotify" href="https://open.spotify.com/artist/0qznrfis8EmWSGxYtTbSdw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l11-2v14.5a3.5 3 0 1 1-2-2.7V7.2l-7 1.3v10a3.5 3 0 1 1-2-2.7z"/></svg>Listen to James Clark on Spotify</a></main>
@@ -173,13 +174,34 @@ const santa=t=>{
   $("santa").setAttribute("transform",`translate(${x} ${y}) rotate(${a}) scale(.8)`);
 };
 
+// A robin lands on the snowman's hat, hops about and flies off, then returns every 20 to 40 seconds
+let born=null,visit=11000;
+const IN=2600,STAY=5500,OUT=2300,HAT=[1178,728];
+const curve=(a,b,c,p)=>[0,1].map(i=>(1-p)**2*a[i]+2*p*(1-p)*b[i]+p*p*c[i]);
+const robin=t=>{
+  const el=$("robin");
+  if(born===null){if(t<visit)return;born=t;el.setAttribute("visibility","visible")}
+  const s=t-born;let at=HAT,face=1,tilt=0,fly=true;
+  if(s<IN){const p=1-(1-s/IN)**2;at=curve([right+50,360],[1260,560],HAT,p);face=-1;tilt=-14*(1-p)}
+  else if(s<IN+STAY){
+    const q=s-IN,hop=a=>q>a&&q<a+260?Math.sin((q-a)/260*Math.PI)*8:0;
+    fly=false;at=[HAT[0],HAT[1]-hop(700)-hop(1050)-hop(3600)];
+    face=q<1700||(q>2900&&q<4300)?-1:1;
+  }
+  else if(s<IN+STAY+OUT){const p=((s-IN-STAY)/OUT)**1.5;at=curve(HAT,[1290,620],[right+60,300],p);tilt=-22}
+  else{born=null;visit=t+20000+Math.random()*20000;el.setAttribute("visibility","hidden");return}
+  el.setAttribute("transform",`translate(${at[0]} ${at[1]}) scale(${face*1.25} 1.25) rotate(${tilt})`);
+  $("legs").style.display=$("folded").style.display=fly?"none":"";$("wing").style.display=fly?"":"none";
+  if(fly)$("wing").setAttribute("transform",`translate(0 -16) scale(1 ${.15+.85*Math.cos(s/38)}) translate(0 16)`);
+};
+
 // Snowfall
 const c=$("snow"),g=c.getContext("2d");let flakes=[];
 const size=()=>{c.width=innerWidth;c.height=innerHeight;flakes=Array.from({length:Math.min(170,innerWidth/7)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2.6,p:Math.random()*6}));draw(0)};
 const draw=t=>{g.clearRect(0,0,c.width,c.height);g.fillStyle="#ffffffd9";for(const f of flakes){g.beginPath();g.arc(f.x+Math.sin(t/1500+f.p)*12,f.y,f.r,0,7);g.fill()}};
 addEventListener("resize",size);size();
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
-  const tick=t=>{for(const f of flakes){f.y+=f.r*.35;if(f.y>c.height+5){f.y=-5;f.x=Math.random()*c.width}}draw(t);santa(t);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=t=>{for(const f of flakes){f.y+=f.r*.35;if(f.y>c.height+5){f.y=-5;f.x=Math.random()*c.width}}draw(t);santa(t);robin(t);requestAnimationFrame(tick)};requestAnimationFrame(tick);
   // The snowman blinks every 3 to 7 seconds, sometimes twice
   const blink=again=>{$("eyes").classList.add("shut");setTimeout(()=>{$("eyes").classList.remove("shut");
     again?setTimeout(blink,200):setTimeout(()=>blink(Math.random()<.3),3000+Math.random()*4000)},200)};
