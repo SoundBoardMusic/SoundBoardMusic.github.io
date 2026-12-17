@@ -62,7 +62,7 @@ button{border:0;background:#b3202a;color:#fff;font-weight:700;cursor:pointer}
 <g id="far"></g>
 <path d="M0 710q300-100 640-20 420-90 960 10v200H0z" fill="#cfe0f0"/>
 <g id="mid"></g>
-<use href="#house" transform="translate(340 762) scale(1.25)"/><use href="#house" transform="translate(1235 765) scale(1.35)"/><g id="cottage" transform="translate(800 800) scale(.85)"><g transform="scale(-1 1)"><g id="elf"><path d="M98 4q-2-34 14-36 18 2 18 36z" fill="#2c9a4b"/><path d="M98-10h33v6h-33z" fill="#22303f"/><path d="M102-31l5 8 6-6 6 6 5-8z" fill="#d6293a"/>
+<use href="#house" transform="translate(340 762) scale(1.25)"/><g id="smoke" fill="#eef2f6"></g><use href="#house" transform="translate(1235 765) scale(1.35)"/><g id="cottage" transform="translate(800 800) scale(.85)"><g transform="scale(-1 1)"><g id="elf"><path d="M98 4q-2-34 14-36 18 2 18 36z" fill="#2c9a4b"/><path d="M98-10h33v6h-33z" fill="#22303f"/><path d="M102-31l5 8 6-6 6 6 5-8z" fill="#d6293a"/>
 <g id="arm"><path d="M124-24l17-17" stroke="#2c9a4b" stroke-width="8" stroke-linecap="round"/><path d="M138-38l3-3" stroke="#d6293a" stroke-width="9"/><circle cx="145" cy="-46" r="5.5" fill="#f3c6a5"/></g>
 <path d="M100-48l-11-7 5 13zM126-48l11-7-5 13z" fill="#f3c6a5"/><circle cx="113" cy="-45" r="14" fill="#f3c6a5"/><circle cx="108" cy="-45" r="2" fill="#2b1a12"/><circle cx="118" cy="-45" r="2" fill="#2b1a12"/><circle cx="113" cy="-41" r="2" fill="#e58f7b"/><path d="M107-37q6 5 12 0" stroke="#8a3b2c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 <path d="M98-52q4-26 22-33 10-3 15 8-8-3-9 3 2 12 3 22z" fill="#1f8a3f"/><path d="M98-53h31" stroke="#d6293a" stroke-width="6" stroke-linecap="round"/><circle cx="136" cy="-76" r="4" fill="#ffd773"/></g></g><use href="#house"/></g>
@@ -216,13 +216,34 @@ const partridges=t=>{
   if(gone){stroll=null;outing=t+150000+Math.random()*150000;el.setAttribute("visibility","hidden")}
 };
 
+// Chimney smoke: a burst of 4 to 6 puffs, then nothing for 8 to 16 seconds
+let puffs=[],puffsLeft=5,nextPuff=3000;
+const smoke=t=>{
+  if(t>=nextPuff){
+    const el=document.createElementNS("http://www.w3.org/2000/svg","g");
+    el.innerHTML='<circle r="10"/><circle cx="-8" cy="4" r="7"/><circle cx="9" cy="3" r="7.5"/><circle cx="3" cy="-7" r="7"/>';
+    $("smoke").append(el);
+    puffs.push({el,born:t,size:.8+Math.random()*.4,sway:Math.random()*6,life:5200+Math.random()*1200});
+    if(--puffsLeft>0)nextPuff=t+750+Math.random()*500;
+    else{puffsLeft=4+Math.floor(Math.random()*3);nextPuff=t+8000+Math.random()*8000}
+  }
+  puffs=puffs.filter(f=>{
+    const a=(t-f.born)/f.life;
+    if(a>=1){f.el.remove();return false}
+    const up=1-(1-a)**1.5;
+    f.el.setAttribute("transform",`translate(${1305+60*a*a+Math.sin(a*5+f.sway)*7*a} ${556-170*up}) rotate(${a*50}) scale(${f.size*(.55+1.7*a)})`);
+    f.el.setAttribute("opacity",.8*Math.min(1,a*12)*(1-a)**1.2);
+    return true;
+  });
+};
+
 // Snowfall
 const c=$("snow"),g=c.getContext("2d");let flakes=[];
 const size=()=>{c.width=innerWidth;c.height=innerHeight;flakes=Array.from({length:Math.min(170,innerWidth/7)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2.6,p:Math.random()*6}));draw(0)};
 const draw=t=>{g.clearRect(0,0,c.width,c.height);g.fillStyle="#ffffffd9";for(const f of flakes){g.beginPath();g.arc(f.x+Math.sin(t/1500+f.p)*12,f.y,f.r,0,7);g.fill()}};
 addEventListener("resize",size);size();
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
-  const tick=t=>{for(const f of flakes){f.y+=f.r*.35;if(f.y>c.height+5){f.y=-5;f.x=Math.random()*c.width}}draw(t);santa(t);robin(t);partridges(t);requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const tick=t=>{for(const f of flakes){f.y+=f.r*.35;if(f.y>c.height+5){f.y=-5;f.x=Math.random()*c.width}}draw(t);santa(t);robin(t);partridges(t);smoke(t);requestAnimationFrame(tick)};requestAnimationFrame(tick);
   // The snowman blinks every 3 to 7 seconds, sometimes twice
   const blink=again=>{$("eyes").classList.add("shut");setTimeout(()=>{$("eyes").classList.remove("shut");
     again?setTimeout(blink,200):setTimeout(()=>blink(Math.random()<.3),3000+Math.random()*4000)},200)};
